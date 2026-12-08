@@ -19,7 +19,7 @@ def test_safe_scale_for_codec_behaviors():
 def test_topic_by_key():
     assert run._topic_by_key(None) is None
     assert run._topic_by_key("does-not-exist") is None
-    assert run._topic_by_key("claude")["key"] == "claude"
+    assert run._topic_by_key("internet_mysteries")["key"] == "internet_mysteries"
 
 
 def test_read_json_and_stage_state(tmp_path, monkeypatch):
@@ -48,8 +48,8 @@ def test_run_script_stage_writes_outputs(monkeypatch):
     upd = []
 
     monkeypatch.setattr(run.preflight, "run", lambda **_: None)
-    monkeypatch.setattr(run, "collect_analytics", lambda: ({"claude": 0.8}, "hint"))
-    monkeypatch.setattr(run, "choose_topic", lambda **_: {"key": "claude", "title": "Claude"})
+    monkeypatch.setattr(run, "collect_analytics", lambda: ({"internet_mysteries": 0.8}, "hint"))
+    monkeypatch.setattr(run, "choose_topic", lambda **_: {"key": "internet_mysteries", "title": "Internet Mysteries"})
     monkeypatch.setattr(run, "fetch_items", lambda topic: [{"title": "n"}])
     monkeypatch.setattr(run, "top_image", lambda items: "img.png")
     monkeypatch.setattr(run, "generate", lambda *_, **__: {"title": "T", "narration": "n"})
@@ -71,7 +71,7 @@ def test_run_script_stage_writes_outputs(monkeypatch):
 
     assert len(writes) == 2
     assert writes[0][1]["title"] == "Picked"
-    assert writes[1][1]["topic_key"] == "claude"
+    assert writes[1][1]["topic_key"] == "internet_mysteries"
     assert upd and upd[0]["active_title"] == "Picked"
 
 
@@ -85,8 +85,8 @@ def test_run_voice_stage_missing_context_raises(monkeypatch):
 
 def test_run_voice_stage_short_audio_raises(monkeypatch):
     monkeypatch.setattr(run.preflight, "run", lambda **_: None)
-    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "claude", "narration": "n", "title": "t"})
-    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "claude", "thumb_variant": 1})
+    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "internet_mysteries", "narration": "n", "title": "t"})
+    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "internet_mysteries", "thumb_variant": 1})
     monkeypatch.setattr(run, "synthesize", lambda *_args, **_kw: {"duration": 1.0, "words": []})
     monkeypatch.setattr(run.config, "MIN_AUDIO_SECONDS", 15.0)
     with pytest.raises(PipelineError):
@@ -97,8 +97,8 @@ def test_run_voice_stage_success(monkeypatch):
     writes = []
     thumbs = []
     monkeypatch.setattr(run.preflight, "run", lambda **_: None)
-    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "claude", "narration": "hello", "title": "T", "topic_title": "TT"})
-    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "claude", "hero_image": "h.png", "thumb_variant": 1})
+    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "internet_mysteries", "narration": "hello", "title": "T", "topic_title": "TT"})
+    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "internet_mysteries", "hero_image": "h.png", "thumb_variant": 1})
     monkeypatch.setattr(run, "synthesize", lambda *_args, **_kw: {"duration": 55.0, "words": []})
     monkeypatch.setattr(run, "build_props", lambda *a, **k: {"ok": True})
     monkeypatch.setattr(run, "make_thumb", lambda script, variant=0: thumbs.append((script, variant)))
@@ -112,8 +112,8 @@ def test_run_voice_stage_success(monkeypatch):
 def test_run_voice_stage_thumb_variant_default(monkeypatch):
     writes = []
     monkeypatch.setattr(run.preflight, "run", lambda **_: None)
-    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "claude", "narration": "hello", "title": "T", "topic_title": "TT"})
-    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "claude", "hero_image": "h.png"})
+    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "internet_mysteries", "narration": "hello", "title": "T", "topic_title": "TT"})
+    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "internet_mysteries", "hero_image": "h.png"})
     monkeypatch.setattr(run, "synthesize", lambda *_args, **_kw: {"duration": 55.0, "words": []})
     monkeypatch.setattr(run, "build_props", lambda *a, **k: {"ok": True})
     monkeypatch.setattr(run, "make_thumb", lambda *a, **k: None)
@@ -126,8 +126,8 @@ def test_run_voice_stage_thumb_variant_default(monkeypatch):
 
 def test_run_voice_stage_outside_ideal_window_warns(monkeypatch):
     monkeypatch.setattr(run.preflight, "run", lambda **_: None)
-    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "claude", "narration": "hello", "title": "T", "topic_title": "TT"})
-    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "claude", "hero_image": "h.png", "thumb_variant": 0})
+    monkeypatch.setattr(run, "_script_or_fail", lambda: {"topic": "internet_mysteries", "narration": "hello", "title": "T", "topic_title": "TT"})
+    monkeypatch.setattr(run, "_stage_state", lambda: {"topic_key": "internet_mysteries", "hero_image": "h.png", "thumb_variant": 0})
     monkeypatch.setattr(run, "synthesize", lambda *_args, **_kw: {"duration": 90.0, "words": []})
     monkeypatch.setattr(run, "build_props", lambda *a, **k: {"ok": True})
     monkeypatch.setattr(run, "make_thumb", lambda *a, **k: None)
