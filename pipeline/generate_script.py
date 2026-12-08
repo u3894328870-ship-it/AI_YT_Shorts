@@ -58,13 +58,14 @@ def _generate_with_fallback(client, prompt: str):
 
 
 HOOK_STYLES = [
-    "Open with a surprising one-line stat or claim.",
-    "Open with a sharp question the viewer is already wondering.",
-    "Open by busting a common misconception.",
-    "Open with 'Here's what just changed and why it matters'.",
-    "Open with a bold contrarian take, then justify it.",
-    "Open mid-action, like you're continuing an exciting thought.",
+    "Start with the strangest verified detail.",
+    "Ask a specific question that creates immediate curiosity.",
+    "Reveal a surprising contradiction supported by the sources.",
+    "Start at the exact moment something unexpected happened.",
+    "Present a mystery and hint at the evidence that changed everything.",
+    "Describe a vivid scene based on the real source material.",
 ]
+
 
 
 def _recent_summary(hist: dict, key: str, n: int = 8) -> str:
@@ -136,47 +137,94 @@ def _normalize(data: dict, topic: dict, hook: str) -> dict:
     return data
 
 
+
 def _build_prompt(topic, news_items, hook, avoid, perf_hint) -> str:
-    perf_block = f"\nWHAT HAS PERFORMED WELL RECENTLY (lean into this style):\n{perf_hint}\n" if perf_hint else ""
-    return f"""You are a passionate US tech host scripting a 50-60 second vertical Short.
+    perf_block = (
+        f"\nRECENT PERFORMANCE INSIGHTS:\n{perf_hint}\n"
+        if perf_hint else ""
+    )
+
+    source_context = items_to_context(news_items)
+
+    return f"""You are an expert short-form documentary storyteller
+creating highly engaging YouTube Shorts.
+
 Write everything in {config.LANGUAGE}.
-Topic theme: {topic['title']}.
-Goal: cover {topic['focus']}.
 
-FRESH SOURCE MATERIAL (use only what is real and recent; pick the 1-2 strongest):
-{items_to_context(news_items)}
+CATEGORY: {topic['title']}
+STORY FOCUS: {topic['focus']}
 
-DO NOT repeat angles/openings used recently:
+SOURCE MATERIAL:
+{source_context}
+
+RECENT STORIES TO AVOID REPEATING:
 {avoid}
+
 {perf_block}
-WRITING RULES:
+
+FACTUAL ACCURACY RULES:
+- Build the entire story around real information in the sources.
+- Prefer the most interesting and well-supported story.
+- Never invent discoveries, dates, statistics, quotes or events.
+- Never present speculation as established fact.
+- Do not exaggerate what scientists, researchers or witnesses said.
+- If evidence is uncertain, clearly explain that uncertainty.
+- Do not call something viral unless the sources support it.
+
+STORYTELLING RULES:
 - {hook}
-- ENERGY IS THE PRIORITY: high-energy, enthusiastic, genuinely excited.
-- Explain so both developers and non-developers can follow in one listen.
-- Write for a TTS engine that inflects on punctuation: punchy hook ending in "!" or "?",
-  1-2 more exclamations where excitement is real, plus a quick rhetorical question.
-- Vary rhythm: mix very short punchy lines with one or two longer ones.
-- Conversational, warm — a real human host talking to a friend, NOT an AI.
-- Plain, easy-to-pronounce {config.LANGUAGE}; avoid tongue-twisters and letter-by-letter acronyms.
-- 120-140 words total for `lines` (~50-60s spoken). No emojis in spoken lines.
-- Concrete: name the actual feature/news and one reason a developer should be excited.
-- When introducing technical terms, add a plain-English phrase right after.
-- End with a quick, high-energy call to action to follow for daily updates.
+- Capture attention immediately, with no greeting or introduction.
+- Create curiosity in the first sentence.
+- Make the viewer want to know what happens next.
+- Build a clear beginning, development and satisfying revelation.
+- Use surprising but accurate details.
+- Include a twist only when supported by the evidence.
+- Use natural, conversational American English.
+- Explain everything so anyone can understand it.
+- Avoid technical jargon and unnecessary explanations.
+- Vary sentence length and maintain a natural speaking rhythm.
+- Sound like an enthusiastic human storyteller, not a robot.
+- Do not repeat the same point.
+- Do not use generic clickbait phrases.
+- Write approximately 120-140 spoken words.
+- The narration should last approximately 50-60 seconds.
+- Do not put emojis in spoken lines.
+- Finish with an interesting question related to the story
+  and a short invitation to follow the channel.
 
 ON-SCREEN VISUALS:
-- `points`: 3-4 takeaways, each {{"heading": "2-4 words", "detail": "<=9 words"}}.
-- `flow`: 3-4 tiny step labels (1-3 words) for a boxes-and-arrows diagram.
+- Create 3-4 short visual cards in points.
+- Each heading must contain 2-4 words.
+- Each detail must contain no more than 9 words.
+- Make the flow a simple visual sequence of 3-4 steps.
+- Keep all visual text short and easy to read.
+
+TITLE RULES:
+- Maximum 80 characters.
+- Make the title intriguing but factually accurate.
+- Avoid misleading promises and unsupported claims.
+- Provide two alternative titles.
+
+DESCRIPTION:
+- Write 2-3 concise sentences.
+- Include the original source links when available.
+- Add 5-8 relevant hashtags, including #shorts.
 
 Return STRICT JSON only:
+
 {{
-  "title": "<=80 chars, punchy, includes a keyword",
-  "title_variants": ["alternate title A", "alternate title B"],
-  "description": "2-3 lines + 5-8 hashtags incl. #shorts",
-  "tags": ["8-12", "lowercase", "keywords"],
-  "lines": ["spoken sentence 1", "spoken sentence 2"],
-  "points": [{{"heading": "...", "detail": "..."}}],
-  "flow": ["step 1", "step 2", "step 3"]
-}}"""
+    "title": "Main title",
+    "title_variants": ["Alternative A", "Alternative B"],
+    "description": "Description and hashtags",
+    "tags": ["keyword1", "keyword2"],
+    "lines": ["Narration sentence 1", "Narration sentence 2"],
+    "points": [
+        {{"heading": "Short heading", "detail": "Short visual detail"}}
+    ],
+    "flow": ["Discovery", "Investigation", "Evidence", "Conclusion"]
+}}
+"""
+
 
 
 def generate(topic: dict, news_items: list[dict], perf_hint: str = "") -> dict:
