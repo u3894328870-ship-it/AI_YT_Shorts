@@ -35,10 +35,16 @@ def pick_by_scores(
 
 def _freshness_score(item: dict, now: datetime) -> float:
     """Give more weight to newer source articles."""
+    if not isinstance(item, dict):
+        return 0.0
+
     published = item.get("published")
 
     if published is None:
         return 0.25
+
+    if not isinstance(published, datetime):
+        return 0.0
 
     if published.tzinfo is None:
         published = published.replace(tzinfo=timezone.utc)
@@ -86,7 +92,7 @@ def _trending_scores(
                 for item in items
             )
 
-            coverage = min(len(items), 18) * 0.10
+            coverage = float(min(len(items), 18))
 
             performance = max(
                 0.0,
