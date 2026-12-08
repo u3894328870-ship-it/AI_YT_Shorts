@@ -144,6 +144,7 @@ jobs:
       TOPIC_STRATEGY: ${{ vars.TOPIC_STRATEGY || 'rotate' }}
       AB_TESTING: ${{ vars.AB_TESTING || 'true' }}
       LANGUAGE: ${{ vars.LANGUAGE || 'English' }}
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'en-US-GuyNeural' }}
       ENABLE_ANALYTICS: ${{ vars.ENABLE_ANALYTICS || 'false' }}
       YT_DATA_API_KEY: ${{ secrets.YT_DATA_API_KEY }}
       # Render performance profile (free runner optimized)
