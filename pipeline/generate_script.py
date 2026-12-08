@@ -140,7 +140,7 @@ def _normalize(data: dict, topic: dict, hook: str) -> dict:
 
 
 def _build_prompt(topic, news_items, hook, avoid, perf_hint) -> str:
-    perf_block = f"\nPERFORMANCE INSIGHTS:\n{perf_hint}\n" if perf_hint else ""
+    perf_block = f"\nWHAT HAS PERFORMED WELL RECENTLY:\n{perf_hint}\n" if perf_hint else ""
     return f"""You are an expert YouTube Shorts documentary storyteller.
 
 Write everything in {config.LANGUAGE}.
