@@ -2,9 +2,12 @@ import pytest
 from pipeline import generate_script as gs
 from pipeline.errors import ScriptGenerationError
 
-TOPIC = {"key": "claude", "title": "Claude updates", "accent": "#E17055",
-         "focus": "newest Claude features"}
-
+TOPIC = {
+    "key": "internet_mysteries",
+    "title": "Internet Mysteries",
+    "accent": "#6C5CE7",
+    "focus": "an unusual internet mystery supported by sources"
+}
 
 def test_extract_json_plain():
     assert gs._extract_json('{"title":"x","lines":["a"]}')["title"] == "x"
@@ -34,7 +37,7 @@ def test_validate_requires_title_and_lines():
 def test_normalize_fills_derived_fields():
     data = gs._normalize({"title": "T", "lines": ["one", "  ", "two"]}, TOPIC, "hook")
     assert data["narration"] == "one two"
-    assert data["topic"] == "claude" and data["accent"] == "#E17055"
+    assert data["topic"] == "internet_mysteries" and data["accent"] == "#6C5CE7"
     assert len(data["points"]) >= 1 and isinstance(data["tags"], list)
 
 
