@@ -138,93 +138,71 @@ def _normalize(data: dict, topic: dict, hook: str) -> dict:
 
 
 
+
 def _build_prompt(topic, news_items, hook, avoid, perf_hint) -> str:
-    perf_block = (
-        f"\nRECENT PERFORMANCE INSIGHTS:\n{perf_hint}\n"
-        if perf_hint else ""
-    )
-
-    source_context = items_to_context(news_items)
-
-    return f"""You are an expert short-form documentary storyteller
-creating highly engaging YouTube Shorts.
+    perf_block = f"\nPERFORMANCE INSIGHTS:\n{perf_hint}\n" if perf_hint else ""
+    return f"""You are an expert YouTube Shorts documentary storyteller.
 
 Write everything in {config.LANGUAGE}.
 
 CATEGORY: {topic['title']}
 STORY FOCUS: {topic['focus']}
 
-SOURCE MATERIAL:
-{source_context}
+SOURCES:
+{items_to_context(news_items)}
 
-RECENT STORIES TO AVOID REPEATING:
+AVOID REPEATING:
 {avoid}
-
 {perf_block}
 
-FACTUAL ACCURACY RULES:
-- Build the entire story around real information in the sources.
-- Prefer the most interesting and well-supported story.
-- Never invent discoveries, dates, statistics, quotes or events.
-- Never present speculation as established fact.
-- Do not exaggerate what scientists, researchers or witnesses said.
-- If evidence is uncertain, clearly explain that uncertainty.
-- Do not call something viral unless the sources support it.
+ACCURACY:
+- Use only facts supported by the supplied sources.
+- Never invent events, dates, discoveries or statistics.
+- Clearly distinguish theories from proven facts.
+- Prefer recent and reliable information.
 
-STORYTELLING RULES:
+STORYTELLING:
 - {hook}
-- Capture attention immediately, with no greeting or introduction.
-- Create curiosity in the first sentence.
-- Make the viewer want to know what happens next.
-- Build a clear beginning, development and satisfying revelation.
-- Use surprising but accurate details.
-- Include a twist only when supported by the evidence.
-- Use natural, conversational American English.
-- Explain everything so anyone can understand it.
-- Avoid technical jargon and unnecessary explanations.
-- Vary sentence length and maintain a natural speaking rhythm.
-- Sound like an enthusiastic human storyteller, not a robot.
-- Do not repeat the same point.
-- Do not use generic clickbait phrases.
+- Begin with an irresistible question or surprising fact.
+- No greetings or introductions.
+- Build suspense and curiosity naturally.
+- Explain the story in a simple, conversational way.
+- Include a surprising revelation when evidence supports it.
+- Use natural American English.
 - Write approximately 120-140 spoken words.
-- The narration should last approximately 50-60 seconds.
-- Do not put emojis in spoken lines.
-- Finish with an interesting question related to the story
-  and a short invitation to follow the channel.
+- Use a strong first sentence.
+- Finish with a thought-provoking question.
+- Invite viewers to follow the channel naturally.
 
-ON-SCREEN VISUALS:
-- Create 3-4 short visual cards in points.
-- Each heading must contain 2-4 words.
-- Each detail must contain no more than 9 words.
-- Make the flow a simple visual sequence of 3-4 steps.
-- Keep all visual text short and easy to read.
+VISUALS:
+- Create 3-4 visual cards.
+- Each heading must have 2-4 words.
+- Each detail must have no more than 9 words.
+- Create a sequence of 3-4 steps.
 
-TITLE RULES:
+TITLE:
 - Maximum 80 characters.
-- Make the title intriguing but factually accurate.
-- Avoid misleading promises and unsupported claims.
+- Intriguing but truthful.
 - Provide two alternative titles.
 
 DESCRIPTION:
-- Write 2-3 concise sentences.
-- Include the original source links when available.
+- 2-3 sentences.
+- Include source links when available.
 - Add 5-8 relevant hashtags, including #shorts.
 
 Return STRICT JSON only:
-
 {{
-    "title": "Main title",
-    "title_variants": ["Alternative A", "Alternative B"],
-    "description": "Description and hashtags",
-    "tags": ["keyword1", "keyword2"],
-    "lines": ["Narration sentence 1", "Narration sentence 2"],
-    "points": [
-        {{"heading": "Short heading", "detail": "Short visual detail"}}
-    ],
-    "flow": ["Discovery", "Investigation", "Evidence", "Conclusion"]
+  "title": "Main title",
+  "title_variants": ["Alternative A", "Alternative B"],
+  "description": "Description and hashtags",
+  "tags": ["keyword1", "keyword2"],
+  "lines": ["Sentence 1", "Sentence 2"],
+  "points": [
+    {{"heading": "Short heading", "detail": "Visual detail"}}
+  ],
+  "flow": ["Discovery", "Investigation", "Evidence", "Conclusion"]
 }}
 """
-
 
 
 def generate(topic: dict, news_items: list[dict], perf_hint: str = "") -> dict:
