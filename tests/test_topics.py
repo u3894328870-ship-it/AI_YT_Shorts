@@ -2,7 +2,6 @@
 from datetime import date
 from pipeline import topics
 
-
 EXPECTED_KEYS = {
     "internet_mysteries",
     "amazing_science",
