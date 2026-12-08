@@ -124,6 +124,12 @@ const Background: React.FC<{ accent: string; accent2?: string; pattern?: string;
   heroImage,
 }) => {
   const frame = useCurrentFrame();
+    const { durationInFrames } = useVideoConfig();
+  const progress = Math.min(
+    1,
+    frame / Math.max(1, durationInFrames)
+  );
+  const zoom = 1 + progress * 0.08;
   const c1 = accent;
   const c2 = accent2 && accent2.startsWith("#") ? accent2 : shiftHue(accent, 55);
   const c3 = shiftHue(accent, -50);
@@ -141,7 +147,14 @@ const Background: React.FC<{ accent: string; accent2?: string; pattern?: string;
         <AbsoluteFill style={{ maskImage: "radial-gradient(75% 60% at 50% 30%, black, transparent)" }}>
           <img
             src={heroImage}
-            style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.16 }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: 0.30,
+              transform: `scale(${zoom})`,
+              transformOrigin: "50% 45%",
+            }}
           />
         </AbsoluteFill>
       ) : null}
