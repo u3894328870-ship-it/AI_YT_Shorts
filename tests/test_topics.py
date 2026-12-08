@@ -1,11 +1,22 @@
+
 from datetime import date
 from pipeline import topics
 
 
+EXPECTED_KEYS = {
+    "internet_mysteries",
+    "amazing_science",
+    "viral_internet",
+    "strange_history",
+}
+
+
 def test_rotation_cycles_through_all_four():
-    keys = {topics.topic_for(date.fromordinal(d))["key"]
-            for d in range(1000, 1004)}
-    assert keys == {"ai_news", "copilot", "claude", "cursor"}
+    keys = {
+        topics.topic_for(date.fromordinal(d))["key"]
+        for d in range(1000, 1004)
+    }
+    assert keys == EXPECTED_KEYS
 
 
 def test_consecutive_days_differ():
@@ -15,12 +26,23 @@ def test_consecutive_days_differ():
 
 
 def test_every_topic_has_required_fields():
-    for t in topics.TOPICS:
-        assert t["key"] and t["title"] and t["accent"].startswith("#")
-        assert len(t["feeds"]) >= 2 and len(t["queries"]) >= 2
+    assert {t["key"] for t in topics.TOPICS} == EXPECTED_KEYS
+
+    for topic in topics.TOPICS:
+        assert topic["key"]
+        assert topic["title"]
+        assert topic["accent"].startswith("#")
+        assert isinstance(topic["feeds"], list)
+        assert len(topic["queries"]) >= 2
+        assert topic["focus"]
+        assert topic["pattern"] in {
+            "grid", "dots", "rings", "diagonal"
+        }
 
 
-def test_narrow_topics_have_must_include():
-    for key in ("copilot", "claude", "cursor"):
-        t = next(x for x in topics.TOPICS if x["key"] == key)
-        assert t.get("must_include")
+def test_queries_are_not_empty():
+    for topic in topics.TOPICS:
+        assert all(
+            isinstance(query, str) and query.strip()
+            for query in topic["queries"]
+        )
