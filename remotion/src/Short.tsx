@@ -117,34 +117,66 @@ const patternStyle = (pattern: string): React.CSSProperties => {
   }
 };
 
-const Background: React.FC<{ accent: string; accent2?: string; pattern?: string; heroImage?: string }> = ({
-  accent,
-  accent2,
-  pattern = "grid",
-  heroImage,
-}) => {
+
+const Background: React.FC<{
+  accent: string;
+  accent2?: string;
+  pattern?: string;
+  heroImage?: string;
+}> = ({ accent, accent2, pattern = "grid", heroImage }) => {
   const frame = useCurrentFrame();
-    const { durationInFrames } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
+
   const progress = Math.min(
     1,
     frame / Math.max(1, durationInFrames)
   );
+
   const zoom = 1 + progress * 0.08;
+  const pan = Math.sin(progress * Math.PI * 2) * 2;
+
   const c1 = accent;
-  const c2 = accent2 && accent2.startsWith("#") ? accent2 : shiftHue(accent, 55);
+  const c2 = accent2 && accent2.startsWith("#")
+    ? accent2
+    : shiftHue(accent, 55);
+
   const c3 = shiftHue(accent, -50);
   const angle = (frame * 0.7) % 360;
   const x1 = 50 + Math.sin(frame / 50) * 22;
   const x2 = 50 + Math.cos(frame / 65) * 22;
+
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${angle}deg, ${c3}, #0b0d17 78%)` }}>
-      <AbsoluteFill style={{ background: `radial-gradient(60% 42% at ${x1}% 20%, ${c1}dd, transparent 60%)` }} />
-      <AbsoluteFill style={{ background: `radial-gradient(55% 38% at ${x2}% 82%, ${c2}bb, transparent 60%)` }} />
-      <AbsoluteFill style={{ background: `radial-gradient(45% 30% at 82% 52%, ${c1}66, transparent 60%)` }} />
-      {/* Optional hero image from the source article — native <img> so a broken
-          URL can never fail the render; kept faint and behind all content. */}
+    <AbsoluteFill
+      style={{
+        background: `linear-gradient(${angle}deg, ${c3}, #0b0d17 78%)`,
+      }}
+    >
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(60% 42% at ${x1}% 20%, ${c1}dd, transparent 60%)`,
+        }}
+      />
+
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(55% 38% at ${x2}% 82%, ${c2}bb, transparent 60%)`,
+        }}
+      />
+
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(45% 30% at 82% 52%, ${c1}66, transparent 60%)`,
+        }}
+      />
+
       {heroImage ? (
-        <AbsoluteFill style={{ maskImage: "radial-gradient(75% 60% at 50% 30%, black, transparent)" }}>
+        <AbsoluteFill
+          style={{
+            maskImage:
+              "radial-gradient(85% 75% at 50% 40%, black, transparent)",
+            overflow: "hidden",
+          }}
+        >
           <img
             src={heroImage}
             style={{
@@ -152,16 +184,18 @@ const Background: React.FC<{ accent: string; accent2?: string; pattern?: string;
               height: "100%",
               objectFit: "cover",
               opacity: 0.30,
-              transform: `scale(${zoom})`,
+              transform: `scale(${zoom}) translateX(${pan}px)`,
               transformOrigin: "50% 45%",
             }}
           />
         </AbsoluteFill>
       ) : null}
+
       <AbsoluteFill
         style={{
           ...patternStyle(pattern),
-          maskImage: "radial-gradient(80% 70% at 50% 40%, black, transparent)",
+          maskImage:
+            "radial-gradient(80% 70% at 50% 40%, black, transparent)",
         }}
       />
     </AbsoluteFill>
