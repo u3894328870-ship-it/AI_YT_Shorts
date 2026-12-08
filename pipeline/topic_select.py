@@ -1,12 +1,9 @@
-"""Topic selection strategies.
 
-  - "rotate"   : deterministic daily rotation (default, zero extra network).
-  - "trending" : pick the topic with the most fresh items right now, while
-                 avoiding topics used in the last few runs (cooldown), and
-                 optionally biased by past performance weights (analytics loop).
-"""
+"""Trend-aware topic selection using freshness and past performance."""
+
 from __future__ import annotations
-from datetime import date
+
+from datetime import date, datetime, timezone
 
 from . import config
 from .logging_setup import get_logger
@@ -14,51 +11,145 @@ from .topics import TOPICS, topic_for
 
 log = get_logger(__name__)
 
+def pick_by_scores(
+    scores: dict[str, float],
+    recent: list[str],
+    cooldown: int,
+) -> str:
+    """Choose the highest score while penalizing recently used topics."""
+    if not scores:
+        raise ValueError("No topic scores available.")
 
-def pick_by_scores(scores: dict[str, float], recent: list[str],
-                   cooldown: int) -> str:
-    """Pure: choose the highest-scoring topic key, penalizing recent picks.
-
-    A topic used within the last `cooldown` runs gets a heavy penalty so we keep
-    variety; if every topic is penalized we still return the best raw score.
-    """
     penalized = set(recent[:cooldown])
-    best_key, best_val = None, float("-inf")
+    best_key = None
+    best_val = float("-inf")
+
     for key, raw in scores.items():
-        val = raw - (1000 if key in penalized else 0)
-        if val > best_val:
-            best_key, best_val = key, val
+        value = raw - (1000 if key in penalized else 0)
+
+        if value > best_val:
+            best_key = key
+            best_val = value
+
     return best_key or next(iter(scores))
 
+def _freshness_score(item: dict, now: datetime) -> float:
+    """Give more weight to newer source articles."""
+    published = item.get("published")
 
-def _trending_scores(weights: dict[str, float] | None) -> dict[str, float]:
-    """Count fresh items per topic (cheap proxy for 'what's happening')."""
-    from .fetch_news import fetch_items  # local import keeps this module light
+    if published is None:
+        return 0.25
+
+    if published.tzinfo is None:
+        published = published.replace(tzinfo=timezone.utc)
+
+    age_hours = max(
+        0.0,
+        (now - published).total_seconds() / 3600,
+    )
+
+    if age_hours <= 6:
+        return 5.0
+    if age_hours <= 24:
+        return 4.0
+    if age_hours <= 72:
+        return 3.0
+    if age_hours <= 168:
+        return 2.0
+    if age_hours <= 720:
+        return 1.0
+
+    return 0.0
+
+def _trending_scores(
+    weights: dict[str, float] | None = None,
+) -> dict[str, float]:
+    """
+    Rank topics using recent-news freshness, available coverage
+    and optional performance from the channel's own videos.
+
+    This is a news-interest proxy, NOT a direct YouTube Shorts
+    virality measurement.
+    """
+    from .fetch_news import fetch_items
+
     weights = weights or {}
+    now = datetime.now(timezone.utc)
     scores: dict[str, float] = {}
-    for t in TOPICS:
+
+    for topic in TOPICS:
         try:
-            n = len(fetch_items(t, limit=18))
-        except Exception as e:  # NewsFetchError or network
-            log.warning("Trending count failed for '%s' (%s); scoring 0.", t["key"], e)
-            n = 0
-        scores[t["key"]] = n * (1.0 + weights.get(t["key"], 0.0))
-        log.info("Trending score for '%s': %.1f (items=%d).", t["key"], scores[t["key"]], n)
+            items = fetch_items(topic, limit=18)
+
+            freshness = sum(
+                _freshness_score(item, now)
+                for item in items
+            )
+
+            coverage = min(len(items), 18) * 0.10
+
+            performance = max(
+                0.0,
+                min(float(weights.get(topic["key"], 0.0)), 1.0),
+            )
+
+            score = (freshness + coverage) * (1.0 + performance)
+
+        except Exception as exc:
+            log.warning(
+                "Trend scoring failed for '%s': %s",
+                topic["key"],
+                exc,
+            )
+            score = 0.0
+
+        scores[topic["key"]] = score
+
+        log.info(
+            "Topic score '%s': %.2f",
+            topic["key"],
+            score,
+        )
+
     return scores
 
+def choose_topic(
+    hist: dict | None = None,
+    weights: dict[str, float] | None = None,
+    d: date | None = None,
+) -> dict:
+    """Choose the topic using the configured selection strategy."""
 
-def choose_topic(hist: dict | None = None,
-                 weights: dict[str, float] | None = None,
-                 d: date | None = None) -> dict:
-    """Return the topic dict to use today, per config.TOPIC_STRATEGY."""
     if config.TOPIC_STRATEGY != "trending":
         return topic_for(d)
 
     from . import history
+
     hist = hist if hist is not None else history.load()
-    recent = history.recent_topics(hist, config.TOPIC_COOLDOWN)
+
+    recent = history.recent_topics(
+        hist,
+        config.TOPIC_COOLDOWN,
+    )
+
     scores = _trending_scores(weights)
-    key = pick_by_scores(scores, recent, config.TOPIC_COOLDOWN)
-    chosen = next((t for t in TOPICS if t["key"] == key), None) or topic_for(d)
-    log.info("Topic strategy=trending → chose '%s'.", chosen["key"])
+
+    key = pick_by_scores(
+        scores,
+        recent,
+        config.TOPIC_COOLDOWN,
+    )
+
+    chosen = next(
+        (topic for topic in TOPICS if topic["key"] == key),
+        None,
+    )
+
+    chosen = chosen or topic_for(d)
+
+    log.info(
+        "Topic strategy=trending selected '%s'.",
+        chosen["key"],
+    )
+
     return chosen
