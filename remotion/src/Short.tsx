@@ -367,10 +367,10 @@ const Cta: React.FC<{ accent: string; start: number; end: number }> = ({ accent,
     <div style={{ ...MAIN, alignItems: "center", textAlign: "center", opacity: sceneOpacity(frame, start, end, 12) }}>
       <div style={{ fontSize: 130, transform: `scale(${interpolate(s, [0, 1], [0.5, 1])})` }}>🔔</div>
       <div style={{ fontSize: 84, fontWeight: 900, color: "#fff", marginTop: 24, lineHeight: 1.1 }}>
-        Follow for daily AI updates
+        Follow for more fascinating stories
       </div>
       <div style={{ fontSize: 50, fontWeight: 600, color: accent, marginTop: 18 }}>
-        New Short every morning 🇮🇳
+        Two new Shorts every day
       </div>
     </div>
   );
