@@ -100,8 +100,8 @@ def _make(script: dict, variant: int) -> str:
     d.line([(70, 632), (1210, 632)], fill=(255, 255, 255, 30), width=2)
     d.arc([72, 648, 132, 708], start=0, end=300, fill=(r, g, b, 255), width=8)
     d.polygon([(96, 666), (96, 690), (118, 678)], fill=(255, 255, 255))
-    d.text((150, 656), "THE AI MINUTE", font=_font(BOLD, 40), fill=(255, 255, 255))
-    d.text((690, 662), "New AI Short · every day", font=_font(REG, 30), fill=(174, 180, 214))
+    d.text((150, 656), "VIRAL UNIVERSE", font=_font(BOLD, 40), fill=(255, 255, 255))
+    d.text((690, 662), "Two new stories every day", font=_font(REG, 30), fill=(174, 180, 214))
 
     img.save(THUMB_FILE)
     log.info("Thumbnail written (variant=%d): %s", variant, THUMB_FILE)
