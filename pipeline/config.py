@@ -32,13 +32,10 @@ TTS_VOLUME = os.getenv("TTS_VOLUME", "+14%")
 # Script language label fed to the model (e.g. "English", "Hindi", "Hinglish").
 LANGUAGE = os.getenv("LANGUAGE", "English")
 
-# ── Gemini (free tier). Tries these in order until one works. ──
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# ── Gemini (free tier). Current models. ──
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_FALLBACK_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-flash-latest",
+    "gemini-3.6-flash",
 ]
 
 # ── Video target ──
