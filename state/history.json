@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "topic": "strange_history",
+      "title": "Have We Finally Found Alexander the Great’s Lost Tomb?",
+      "hook_style": "Start with the strangest verified detail.",
+      "title_variants": [
+        "The 2,200-Year-Old Mystery of Alexander’s Tomb",
+        "Did Recent Discoveries Reveal Alexander’s Resting Place?"
+      ],
+      "active_title": "Have We Finally Found Alexander the Great’s Lost Tomb?",
+      "title_variant": 0,
+      "thumb_variant": 1,
+      "video_id": "utF6r7xNUAE",
+      "published_at": "2026-12-09T10:12:15.754481+00:00"
+    },
+    {
       "topic": "amazing_science",
       "title": "Astronomers Just Found A Triple-Star System That Shouldn't Exist",
       "hook_style": "Start with the strangest verified detail.",
@@ -2785,20 +2799,6 @@
       "thumb_variant": 0,
       "video_id": "otL8T5kzwIw",
       "published_at": "2026-08-20T16:22:14.545402+00:00"
-    },
-    {
-      "topic": "ai_news",
-      "title": "OpenAI's AI Privacy Game Changer! Zero Data Retention is HERE!",
-      "hook_style": "Open with a surprising one-line stat or claim.",
-      "title_variants": [
-        "OpenAI Secures Your AI Data! No More Worries!",
-        "AI Privacy Solved? OpenAI's New Frontier!"
-      ],
-      "active_title": "OpenAI's AI Privacy Game Changer! Zero Data Retention is HERE!",
-      "title_variant": 0,
-      "thumb_variant": 0,
-      "video_id": "MXI47X8QQ7U",
-      "published_at": "2026-08-20T04:25:57.778352+00:00"
     }
   ]
 }
