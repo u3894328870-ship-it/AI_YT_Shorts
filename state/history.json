@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "topic": "amazing_science",
+      "title": "Astronomers Just Found A Triple-Star System That Shouldn't Exist",
+      "hook_style": "Start with the strangest verified detail.",
+      "title_variants": [
+        "The Impossible Triple-Star System Found 28 Light-Years Away",
+        "Why This Triple-Star System Defies Physics"
+      ],
+      "active_title": "Why This Triple-Star System Defies Physics",
+      "title_variant": 2,
+      "thumb_variant": 0,
+      "video_id": "lED5fwU4vKo",
+      "published_at": "2026-12-09T00:07:18.025508+00:00"
+    },
+    {
       "topic": "viral_internet",
       "title": "Why Did This Woman's Pilates Class Post Break the Internet?",
       "hook_style": "Ask a specific question that creates immediate curiosity.",
@@ -2785,20 +2799,6 @@
       "thumb_variant": 0,
       "video_id": "MXI47X8QQ7U",
       "published_at": "2026-08-20T04:25:57.778352+00:00"
-    },
-    {
-      "topic": "cursor",
-      "title": "Cursor Origin: Code Hosting Takes Aim at GitHub!",
-      "hook_style": "Open mid-action, like you're continuing an exciting thought.",
-      "title_variants": [
-        "Cursor's Origin: The GitHub Rival You Didn't See Coming!",
-        "Code Hosting Just Got an AI Upgrade with Cursor Origin!"
-      ],
-      "active_title": "Code Hosting Just Got an AI Upgrade with Cursor Origin!",
-      "title_variant": 2,
-      "thumb_variant": 1,
-      "video_id": "xTm91IYOXtQ",
-      "published_at": "2026-08-19T04:23:45.393530+00:00"
     }
   ]
 }
