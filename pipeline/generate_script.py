@@ -139,68 +139,86 @@ def _normalize(data: dict, topic: dict, hook: str) -> dict:
 
 
 
+
 def _build_prompt(topic, news_items, hook, avoid, perf_hint) -> str:
-    perf_block = f"\nWHAT HAS PERFORMED WELL RECENTLY:\n{perf_hint}\n" if perf_hint else ""
-    return f"""You are an expert YouTube Shorts documentary storyteller.
+    return f"""
+You are a professional writer of addictive original
+animated cartoon stories for YouTube Shorts.
 
-Write everything in {config.LANGUAGE}.
+Create a COMPLETELY FICTIONAL story.
+Do not use real news or real events as the plot.
 
-CATEGORY: {topic['title']}
-STORY FOCUS: {topic['focus']}
+LANGUAGE: {config.LANGUAGE}
+GENRE: {topic['title']}
 
-SOURCES:
-{items_to_context(news_items)}
+STORY REQUIREMENTS:
+- Create an original story with a strong beginning.
+- The first sentence must create immediate curiosity.
+- Include a problem, danger or unexpected situation.
+- Build suspense and emotional attachment.
+- Include at least one surprising twist.
+- End with a satisfying or shocking resolution.
+- Make the story easy to understand without reading subtitles.
+- Use natural, exciting American English.
+- Aim for 110-130 spoken words.
+- No introductions or greetings.
+- Never copy existing cartoon characters or franchises.
 
-AVOID REPEATING:
-{avoid}
-{perf_block}
+MAIN CHARACTER:
+Create ONE original cartoon character.
+Keep exactly the same character throughout all scenes.
+Choose a species, name and two consistent colors.
 
-ACCURACY:
-- Use only facts supported by the supplied sources.
-- Never invent events, dates, discoveries or statistics.
-- Clearly distinguish theories from proven facts.
-- Prefer recent and reliable information.
+ANIMATION STORYBOARD:
+Create exactly FIVE scenes in chronological order.
+Each scene must have:
+- setting: forest, city, bedroom, castle, space,
+  cave, school or beach.
+- action: run, sneak, jump, hide, discover,
+  react, celebrate, fall or open.
+- emotion: happy, curious, scared, surprised,
+  sad or determined.
+- prop: none, key, box, phone, book, crystal,
+  cake, lantern or map.
+- camera: wide, medium or close.
 
-STORYTELLING:
-- {hook}
-- Begin with an irresistible question or surprising fact.
-- No greetings or introductions.
-- Build suspense and curiosity naturally.
-- Explain the story in a simple, conversational way.
-- Include a surprising revelation when evidence supports it.
-- Use natural American English.
-- Write approximately 120-140 spoken words.
-- Use a strong first sentence.
-- Finish with a thought-provoking question.
-- Invite viewers to follow the channel naturally.
-
-VISUALS:
-- Create 3-4 visual cards.
-- Each heading must have 2-4 words.
-- Each detail must have no more than 9 words.
-- Create a sequence of 3-4 steps.
+Make scenes visually different.
+Every scene must show a physical action.
+Do not describe scenes as text cards or diagrams.
+Keep the main character visually consistent.
 
 TITLE:
-- Maximum 80 characters.
-- Intriguing but truthful.
-- Provide two alternative titles.
+- Intriguing and under 65 characters.
+- Two alternative titles.
 
-DESCRIPTION:
-- 2-3 sentences.
-- Include source links when available.
-- Add 5-8 relevant hashtags, including #shorts.
+Return STRICT JSON ONLY:
 
-Return STRICT JSON only:
 {{
   "title": "Main title",
-  "title_variants": ["Alternative A", "Alternative B"],
-  "description": "Description and hashtags",
-  "tags": ["keyword1", "keyword2"],
-  "lines": ["Sentence 1", "Sentence 2"],
-  "points": [
-    {{"heading": "Short heading", "detail": "Visual detail"}}
+  "title_variants": ["Alternative 1", "Alternative 2"],
+  "description": "Original fictional animated story.",
+  "tags": ["cartoon", "animated story", "shorts"],
+  "character": {{
+    "name": "Milo",
+    "species": "fox",
+    "main_color": "#F28C28",
+    "secondary_color": "#FFF0D0"
+  }},
+  "scenes": [
+    {{
+      "setting": "forest",
+      "action": "sneak",
+      "emotion": "curious",
+      "prop": "key",
+      "camera": "wide"
+    }}
   ],
-  "flow": ["Discovery", "Investigation", "Evidence", "Conclusion"]
+  "lines": [
+    "Narration sentence one.",
+    "Narration sentence two."
+  ],
+  "points": [],
+  "flow": []
 }}
 """
 
