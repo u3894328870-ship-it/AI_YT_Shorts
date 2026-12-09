@@ -47,4 +47,6 @@ def build_props(script: dict, captions: dict, *, topic: dict,
         "flow": script.get("flow", []),
         "character": script.get("character", {}),
         "scenes": script.get("scenes", []),
+        "character": script.get("character", {}),
+        "scenes": script.get("scenes", []),
     }
